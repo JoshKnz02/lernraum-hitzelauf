@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lernraum Hitzelauf</title>
+<meta name="claude:search" content="Digitaler Lernraum für eine Seminar-Gruppenarbeit zum Fallbeispiel einer Schulklasse, die bei Hitze laufen soll. Gruppen arbeiten vier Stationen durch (Steuern, Erkennen, Bewerten, Handeln) und erhalten am Ende eine Ergebniskarte zum Vorstellen. Ruhige Gestaltung in Dunkelgrün und Kupfer, mobil bedienbar, nichts wird gespeichert.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: ruhig, sachlich, wie ein gut gemachtes Arbeitsblatt für Studierende
+   IDEA: eine Laufkarte mit vier Kontrollposten, die die Gruppe abläuft
+   PICTURE: die Laufstrecke mit vier Posten als Navigation, aktueller Posten hervorgehoben
+   COLOUR and TYPE: Dunkelgrün der Präsentation, Kupfer als Akzent, helles Papier; Inter
+   LAYOUT: eine Spalte bis 760px, Stationen als Karten, Ergebniskarte zum Vorzeigen */
+:root{color-scheme:light dark;
+--bg:light-dark(#f7f7f2,#121a17);--card:light-dark(#ffffff,#1a2521);--soft:light-dark(#e7ece6,#22302b);
+--ink:light-dark(#252a2e,#e9ede8);--sec:light-dark(#46594f,#a9b9ae);--green:light-dark(#243d35,#8fc0a8);
+--deep:#243d35;--copper:light-dark(#9c6a3e,#d6a679);--line:light-dark(#cfd8cf,#33443d);--ok:light-dark(#1f6b4f,#7fd3a8);--no:light-dark(#a23b2a,#f09a87)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,Arial,sans-serif;overflow-x:clip}
+.wrap{max-width:760px;margin:0 auto;padding:0 max(4vw,16px)}
+header{background:var(--deep);color:#f7f7f2;padding:28px 0 22px}
+header .lab{font-size:14px;color:#d6b48f;font-weight:600}
+h1{font-size:clamp(32px,6vw,46px);line-height:1.05;margin:6px 0 14px;text-wrap:balance}
+.case{font-size:17px;max-width:68ch;margin:0 0 16px;color:#e9ede8}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+header input{background:#1b2f28;color:#f7f7f2;border:1px solid #4e6b5f}
+input,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;width:100%}
+textarea{min-height:76px;resize:vertical}
+button{font:inherit;font-size:16px;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 16px;cursor:pointer}
+button.main{background:var(--deep);color:#f7f7f2;border-color:var(--deep);font-weight:600}
+button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--copper);outline-offset:2px}
+.timer{background:transparent;color:#f7f7f2;border-color:#4e6b5f;font-variant-numeric:tabular-nums}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.route{display:block;width:100%;height:96px}
+.route text{font:600 13px Inter,Arial,sans-serif;fill:var(--sec)}
+.route .on text{fill:var(--green)}
+.route circle{fill:var(--card);stroke:var(--line);stroke-width:2}
+.route .on circle{fill:var(--deep);stroke:var(--deep)}
+.route .done circle{stroke:var(--green)}
+.route g{cursor:pointer}
+.route .num{font-size:15px;fill:var(--sec)}.route .on .num{fill:#f7f7f2}
+section{display:none;padding:26px 0 40px}section.show{display:block}
+h2{font-size:28px;line-height:1.1;margin:0 0 4px}
+.kind{color:var(--copper);font-weight:700;font-size:14px;margin:0}
+.lead{color:var(--sec);margin:6px 0 20px;max-width:65ch}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:0 0 16px}
+.card h3{font-size:17px;margin:0 0 8px}
+.fact{border-left:5px solid var(--copper)}
+.src{font-size:13px;color:var(--sec);margin:8px 0 0}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;width:100%}
+.opt[aria-pressed=true]{border-color:var(--deep);box-shadow:inset 0 0 0 2px var(--deep)}
+.fb{margin:10px 0 0;padding:10px 12px;border-radius:8px;background:var(--soft);display:none}
+.fb.show{display:block}.fb b.ok{color:var(--ok)}.fb b.no{color:var(--no)}
+details{margin-top:10px}summary{cursor:pointer;font-weight:600;color:var(--green);min-height:44px;display:flex;align-items:center}
+.scale{display:flex;align-items:center;gap:14px}
+.scale input{padding:0;border:0;background:none;accent-color:#243d35;height:44px}
+.big{font-size:40px;font-weight:700;color:var(--green);width:2ch;text-align:right;font-variant-numeric:tabular-nums}
+.sort{display:grid;gap:10px}
+.item{display:grid;gap:8px;grid-template-columns:minmax(0,1fr) auto;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.seg{display:flex;gap:4px;flex-wrap:wrap}.seg button{min-width:44px;padding:6px 10px;font-size:15px}
+.seg button[aria-pressed=true]{background:var(--deep);color:#f7f7f2;border-color:var(--deep)}
+.item .fb{grid-column:1/-1}
+.choices{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.choice{text-align:left;display:flex;flex-direction:column;justify-content:flex-start;height:100%;padding:14px 16px}
+.choice b{display:block;font-size:17px;margin-bottom:6px}
+.choice ul{margin:0;padding:0;list-style:none;font-size:15px}.choice li{padding-left:1.2em;text-indent:-1.2em;margin:3px 0}.choice .p{color:var(--ok);font-weight:700}.choice .m{color:var(--no);font-weight:700}
+.choice[aria-pressed=true]{border-color:var(--deep);box-shadow:inset 0 0 0 2px var(--deep)}
+label{display:block;font-weight:600;margin:14px 0 6px}
+.checks label{font-weight:400;display:flex;gap:10px;align-items:center;margin:4px 0;min-height:44px}
+.checks input{width:22px;height:22px;accent-color:#243d35}
+.next{display:flex;justify-content:space-between;gap:10px;margin-top:22px;flex-wrap:wrap}
+.result{background:var(--deep);color:#f7f7f2;border-radius:14px;padding:24px}
+.result h3{font-size:24px;margin:0 0 14px}
+.result dl{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr);gap:8px 16px;margin:0}
+.result dt{color:#d6b48f;font-weight:600}.result dd{margin:0}
+.result:fullscreen{padding:6vw;font-size:22px;overflow:auto}
+.empty{opacity:.6;font-style:italic}
+.note{font-size:14px;color:var(--sec)}
+footer{border-top:1px solid var(--line);padding:20px 0 40px;font-size:13px;color:var(--sec)}
+footer p{margin:4px 0}
+@media(max-width:600px){.result dl{grid-template-columns:1fr}.result dt{margin-top:6px}.item{grid-template-columns:1fr}.route{height:84px}}
+@media(prefers-reduced-motion:no-preference){section.show{animation:in .25s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <p class="lab">Lernraum · Gesundheits- und Nachhaltigkeitskompetenz · Sitzung 8</p>
+  <h1>Hitzelauf der 9b</h1>
+  <p class="case">Es ist schon die zweite Hitzewoche im Juni, in der dritten Stunde zeigt das Thermometer 31 °C. Weil der Sportplatz kaum Schatten bietet, geht Frau Berger mit der 9b für den 20-minütigen Dauerlauf in den Stadtwald nebenan. Jonas fragt schon beim Aufwärmen, wozu man bei dieser Hitze überhaupt zwanzig Minuten laufen soll. Klara läuft viel zu schnell los und muss nach wenigen Minuten gehen. Tarik kürzt quer durchs Unterholz ab. Lea beschwert sich sofort bei Frau Berger, und Tarik muss die Runde noch einmal laufen.</p>
+  <div class="row">
+    <div style="flex:1 1 220px"><input id="gruppe" aria-label="Name der Gruppe" placeholder="Name der Gruppe, z. B. Gruppe 3"></div>
+    <button class="timer" id="timer" type="button" aria-label="Sieben-Minuten-Uhr starten oder anhalten">7:00 starten</button>
+  </div>
+</div></header>
+
+<nav aria-label="Stationen"><div class="wrap">
+  <svg class="route" id="route" viewBox="0 0 700 96" role="img" aria-label="Laufstrecke mit vier Stationen und Ziel"></svg>
+</div></nav>
+
+<main class="wrap">
+<section id="steuern" data-n="1">
+  <p class="kind">Station 1 · Gesundheitskompetenz</p>
+  <h2>Steuern</h2>
+  <p class="lead">Steuerungskompetenz heißt: die eigene Belastung wahrnehmen, einordnen und das Tempo danach anpassen (Sudeck &amp; Pfeifer, 2016).</p>
+  <div class="card">
+    <h3>Vermutung: Klara läuft bei 31 °C so schnell wie im Frühjahr. Was passiert mit ihrem Puls?</h3>
+    <div class="opts" data-q="puls"></div>
+    <details><summary>Beobachtung zum Vergleichen</summary>
+      <p>Der Puls liegt höher. Der Körper muss zusätzlich Wärme abgeben, dafür fließt mehr Blut zur Haut. Das Herz schlägt bei gleichem Tempo schneller. Wer nach einem festen Tempo läuft, überlastet sich bei Hitze deshalb leichter.</p></details>
+  </div>
+  <div class="card">
+    <h3>Wie anstrengend fühlt sich das Tempo an?</h3>
+    <div class="scale"><span class="big" id="rpeN">4</span><input type="range" id="rpe" min="1" max="10" value="4" aria-label="Anstrengung von 1 bis 10"></div>
+    <p id="rpeT" aria-live="polite"></p>
+    <p class="note">Faustregel (Sprechtest): Wer noch in ganzen Sätzen sprechen kann, läuft im lockeren bis mittleren Bereich. Bei Hitze ist das ein guter Richtwert für die 9b.</p>
+  </div>
+  <div class="card">
+    <h3>Überprüfen: Was hätte Klara am meisten geholfen?</h3>
+    <div class="opts" data-q="klara"></div>
+  </div>
+  <div class="next"><span></span><button class="main" data-go="erkennen" type="button">Weiter zu Station 2</button></div>
+</section>
+
+<section id="erkennen" data-n="2">
+  <p class="kind">Station 2 · Nachhaltigkeitskompetenz</p>
+  <h2>Erkennen</h2>
+  <p class="lead">Erkennen heißt: Zusammenhänge zwischen dem eigenen Sporttreiben, der Umwelt und der Gesundheit sehen (KMK &amp; BMZ, 2016).</p>
+  <div class="card fact">
+    <h3>Heiße Tage werden häufiger</h3>
+    <p>Ein heißer Tag erreicht mindestens 30 °C. 2026 gab es im Mittel über Deutschland etwa 24 heiße Tage, ein neuer Rekord. Die zehn Jahre mit den meisten heißen Tagen liegen alle seit 1994. Der Trend steigt deutlich, auch wenn die Jahre stark schwanken.</p>
+    <p class="src">Umweltbundesamt (2026), Indikator: Heiße Tage; Daten: Deutscher Wetterdienst</p>
+  </div>
+  <div class="card">
+    <h3>Ordnet zu: Was betrifft Gesundheit (G), was Nachhaltigkeit (N), was beides?</h3>
+    <div class="sort" id="sort"></div>
+    <div class="next" style="margin-top:12px"><span></span><button type="button" id="check2">Zuordnung prüfen</button></div>
+  </div>
+  <div class="next"><button data-go="steuern" type="button">Zurück</button><button class="main" data-go="bewerten" type="button">Weiter zu Station 3</button></div>
+</section>
+
+<section id="bewerten" data-n="3">
+  <p class="kind">Station 3 · Nachhaltigkeitskompetenz</p>
+  <h2>Bewerten</h2>
+  <p class="lead">Bewerten heißt: Kriterien nennen, Folgen abwägen und begründet entscheiden. Eine einzige richtige Lösung gibt es hier nicht.</p>
+  <div class="card">
+    <h3>Frau Berger hat sich für den Wald entschieden. Wie hättet ihr entschieden?</h3>
+    <div class="choices" id="choices"></div>
+    <p class="fb" id="hint3" aria-live="polite"></p>
+    <label for="begr">Unsere Begründung (ein bis zwei Sätze)</label>
+    <textarea id="begr" placeholder="Wir entscheiden uns für …, weil …"></textarea>
+  </div>
+  <div class="next"><button data-go="erkennen" type="button">Zurück</button><button class="main" data-go="handeln" type="button">Weiter zu Station 4</button></div>
+</section>
+
+<section id="handeln" data-n="4">
+  <p class="kind">Station 4 · Beide Kompetenzen</p>
+  <h2>Handeln</h2>
+  <p class="lead">Plant die Stunde der 9b neu. Der Inhalt bleibt das ausdauernde Laufen, aber die Stunde soll jetzt befähigen.</p>
+  <div class="card">
+    <label for="zg">Lernziel Gesundheit</label><input id="zg" placeholder="Die Lernenden können …">
+    <label for="zn">Lernziel Nachhaltigkeit</label><input id="zn" placeholder="Die Lernenden können …">
+    <label for="auf">Aufgabe für die 9b</label><textarea id="auf" placeholder="Was tun die Lernenden konkret, während sie laufen?"></textarea>
+    <label for="stol">Stolperstein</label><input id="stol" placeholder="Woran könnte es scheitern?">
+  </div>
+  <div class="card checks">
+    <h3>Welche Prinzipien nutzt eure Stunde?</h3>
+    <div id="prinz"></div>
+  </div>
+  <div class="next"><button data-go="bewerten" type="button">Zurück</button><button class="main" data-go="ergebnis" type="button">Ergebniskarte zeigen</button></div>
+</section>
+
+<section id="ergebnis" data-n="5">
+  <p class="kind">Ziel</p>
+  <h2>Ergebniskarte</h2>
+  <p class="lead">Diese Karte stellt eure Gruppe in drei Minuten vor. Im Vollbild ist sie auch auf dem Beamer gut lesbar.</p>
+  <div class="result" id="karte"></div>
+  <div class="next"><button data-go="handeln" type="button">Bearbeiten</button>
+    <span class="row"><button type="button" id="copy">Text kopieren</button><button class="main" type="button" id="full">Vollbild</button></span></div>
+  <p class="note" id="copyMsg" aria-live="polite"></p>
+  <details class="card"><summary>Unser Vorschlag zum Vergleich (erst nach der Vorstellung öffnen)</summary>
+    <dl style="display:grid;grid-template-columns:minmax(0,7em) minmax(0,1fr);gap:6px 14px;margin:8px 0 0">
+      <dt><b>Steuern</b></dt><dd>Laufen nach Belastungsempfinden, zwei Pulskontrollen</dd>
+      <dt><b>Erkennen</b></dt><dd>Hitzewoche mit dem Klima, Abkürzung mit dem Wald verbinden</dd>
+      <dt><b>Bewerten</b></dt><dd>Wald, Halle oder absagen: Was ist vertretbar?</dd>
+      <dt><b>Handeln</b></dt><dd>Waldroute und Wegeregeln selbst vereinbaren</dd>
+    </dl>
+    <p class="note">Die Bewegungszeit bleibt hoch: kurze Impulse während und nach dem Laufen statt Sitzkreis. Eigener Vorschlag, kein evaluiertes Programm.</p>
+  </details>
+  <p class="note">Nichts wird gespeichert oder übertragen. Beim Schließen der Seite sind alle Eingaben weg.</p>
+</section>
+</main>
+
+<footer><div class="wrap">
+  <p><b>Quellen:</b> Sudeck, G. &amp; Pfeifer, K. (2016), Sportwissenschaft 46(2), 74–87 · KMK &amp; BMZ (2016), Orientierungsrahmen für den Lernbereich Globale Entwicklung (2. Aufl.) · Umweltbundesamt (2026), Indikator: Heiße Tage, umweltbundesamt.de · MKJS (2016), Bildungsplan Sport, Gymnasium · Vereinte Nationen (2015), Transformation unserer Welt: die Agenda 2030 für nachhaltige Entwicklung.</p>
+  <p>Kunz und Leisner · Hauptseminar Sportwissenschaftliche Profilbildung II · KIT · 15.12.2026 · Fallbeispiel konstruiert</p>
+</div></footer>
+
+<script>
+{
+const $ = (s, r = document) => r.querySelector(s);
+const esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ORDER = ['steuern', 'erkennen', 'bewerten', 'handeln', 'ergebnis'];
+const NAMES = ['Steuern', 'Erkennen', 'Bewerten', 'Handeln', 'Ziel'];
+const seen = new Set();
+
+// Laufstrecke
+const route = $('#route');
+const xs = [60, 205, 350, 495, 640];
+function drawRoute(cur) {
+  let h = '<path d="M20 44 C120 10, 160 78, 260 44 S420 10, 500 44 S620 78, 680 44" fill="none" stroke="var(--line)" stroke-width="4" stroke-dasharray="2 8" stroke-linecap="round"/>';
+  xs.forEach((x, i) => {
+    const id = ORDER[i], cls = id === cur ? 'on' : (seen.has(id) ? 'done' : '');
+    const y = 44;
+    h += `<g class="${cls}" data-go="${id}" tabindex="0" role="button" aria-label="${i < 4 ? 'Station ' + (i + 1) + ': ' : ''}${NAMES[i]}">
+      <circle cx="${x}" cy="${y}" r="18"/>
+      <text class="num" x="${x}" y="${y + 5}" text-anchor="middle">${i < 4 ? i + 1 : '★'}</text>
+      <text x="${x}" y="${y + 40}" text-anchor="middle">${NAMES[i]}</text></g>`;
+  });
+  route.innerHTML = h;
+}
+function show(id, quiet) {
+  if (!ORDER.includes(id)) id = 'steuern';
+  ORDER.forEach(s => $('#' + s).classList.toggle('show', s === id));
+  seen.add(id);
+  if (id === 'ergebnis') renderCard();
+  drawRoute(id);
+  if (!quiet && location.hash !== '#' + id) history.replaceState(null, '', '#' + id);
+}
+document.addEventListener('click', e => {
+  const g = e.target.closest('[data-go]');
+  if (g) { show(g.dataset.go); window.scrollTo({top: $('nav').offsetTop, behavior: 'smooth'}); }
+});
+route.addEventListener('keydown', e => {
+  const g = e.target.closest('[data-go]');
+  if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); show(g.dataset.go); }
+});
+window.addEventListener('hashchange', () => show(location.hash.slice(1)));
+
+// Auswahlfragen
+const QS = {
+  puls: [['Er liegt höher als im Frühjahr.', true, 'Richtig. Hitze ist eine zusätzliche Belastung für den Kreislauf.'],
+         ['Er bleibt gleich, das Tempo ist ja gleich.', false, 'Nicht ganz. Das Tempo bleibt gleich, die Belastung für den Körper aber nicht.'],
+         ['Er liegt niedriger, weil Wärme die Muskeln lockert.', false, 'Nein. Wärme entlastet den Kreislauf nicht, sie belastet ihn zusätzlich.']],
+  klara: [['Ein festes Zieltempo für die ganze Klasse', false, 'Ein festes Tempo übergeht Klaras Körpersignale. Gerade bei Hitze passt es für viele nicht.'],
+          ['Mehr trinken, sonst nichts ändern', false, 'Trinken ist wichtig, aber Klaras Problem ist das Tempo: Sie hat ihre Belastung nicht gesteuert.'],
+          ['Das Tempo nach der Anstrengung wählen und zweimal den Puls prüfen', true, 'Genau das ist Steuerungskompetenz: wahrnehmen, einordnen, anpassen. Der Bildungsplan sieht Puls messen und Körpersignale beurteilen schon ab Klasse 5/6 vor (MKJS, 2016).']]
+};
+document.querySelectorAll('[data-q]').forEach(box => {
+  const q = QS[box.dataset.q];
+  box.innerHTML = q.map((o, i) => `<button type="button" class="opt" aria-pressed="false" data-i="${i}">${esc(o[0])}</button>`).join('') + '<p class="fb" aria-live="polite"></p>';
+  box.addEventListener('click', e => {
+    const b = e.target.closest('.opt'); if (!b) return;
+    box.querySelectorAll('.opt').forEach(x => x.setAttribute('aria-pressed', x === b));
+    const o = q[b.dataset.i], fb = box.querySelector('.fb');
+    fb.innerHTML = `<b class="${o[1] ? 'ok' : 'no'}">${o[1] ? 'Stimmt.' : 'Noch nicht.'}</b> ${esc(o[2])}`;
+    fb.classList.add('show');
+  });
+});
+
+// Anstrengung
+const RPE = [[2, 'Sehr leicht: Gehen, Aufwärmen.'], [4, 'Leicht: Ganze Sätze sprechen ist gut möglich.'],
+             [6, 'Mittel: Sprechen geht, aber nur in kurzen Sätzen.'], [8, 'Schwer: Nur noch einzelne Wörter.'],
+             [10, 'Maximal: Sprechen geht nicht mehr. So ist Klara gestartet.']];
+const rpe = $('#rpe');
+function upRpe() { const v = +rpe.value; $('#rpeN').textContent = v; $('#rpeT').textContent = RPE.find(r => v <= r[0])[1]; }
+rpe.addEventListener('input', upRpe); upRpe();
+
+// Zuordnen
+const SORT = [['Klara startet viel zu schnell.', 'G', [], 'Sie hat ihre Belastung nicht gesteuert: Gesundheitskompetenz.'],
+              ['Jonas fragt, wozu man bei der Hitze laufen soll.', 'G', [], 'Wissen, wozu Ausdauertraining dient und was Hitze mit dem Körper macht, gehört zur Gesundheitskompetenz.'],
+              ['Tarik kürzt quer durchs Unterholz ab.', 'N', [], 'Lea und Frau Berger sehen darin nur einen Regelverstoß. Was das Querfeldeinlaufen für den Wald bedeutet, ist eine Frage der Nachhaltigkeit: Zu SDG 15 gehört, Landökosysteme zu schützen und Wälder nachhaltig zu bewirtschaften.'],
+              ['Schon die zweite Hitzewoche im Juni', 'B', [], 'Beides: Hitze belastet den Körper (SDG 3), und häufigere heiße Tage sind eine Folge des Klimawandels (SDG 13).'],
+              ['Frau Berger weicht mit der Klasse in den Wald aus.', 'B', [], 'Beides: Der Schatten schützt die Gesundheit, zugleich wird der Wald zum Sportraum. Genau das wägt ihr in Station 3 ab.']];
+const LBL = {G: 'G', N: 'N', B: 'beides'};
+const pick = {};
+$('#sort').innerHTML = SORT.map((s, i) => `<div class="item"><span>${esc(s[0])}</span>
+  <span class="seg" role="group" aria-label="Zuordnung">${['G', 'N', 'B'].map(k => `<button type="button" aria-pressed="false" data-s="${i}" data-k="${k}">${LBL[k]}</button>`).join('')}</span>
+  <p class="fb" aria-live="polite"></p></div>`).join('');
+$('#sort').addEventListener('click', e => {
+  const b = e.target.closest('[data-k]'); if (!b) return;
+  pick[b.dataset.s] = b.dataset.k;
+  b.parentElement.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+});
+$('#check2').addEventListener('click', () => {
+  document.querySelectorAll('#sort .item').forEach((it, i) => {
+    const s = SORT[i], p = pick[i], fb = it.querySelector('.fb');
+    const head = !p ? '<b class="no">Noch offen.</b>' : p === s[1] ? '<b class="ok">Stimmt.</b>' : s[2].includes(p) ? '<b class="ok">Vertretbar.</b>' : '<b class="no">Eher nicht.</b>';
+    fb.innerHTML = p ? head + ' ' + esc(s[3]) : head + ' Bitte zuerst zuordnen.'; fb.classList.add('show');
+  });
+});
+
+// Bewerten
+const CH = [['Absagen', ['+ kein Hitzerisiko', '− keine Bewegungszeit', '− kein Lernanlass zum Umgang mit Hitze'], 'Wenn ihr absagt: Wie nutzt ihr die Zeit trotzdem für Lernen über Hitze und Bewegung?'],
+            ['Verlegen', ['+ früh am Morgen oder in der Halle kühler', '− Stundenplan und Hallen oft fest belegt', '− auch Hallen können heiß sein'], 'Wenn ihr verlegt: Was lernt die 9b für Hitzetage, an denen niemand verlegen kann?'],
+            ['Im Wald laufen und anpassen', ['+ Schatten, Bewegung bleibt erhalten', '+ Lernanlass: Steuern bei Hitze und Umgang mit dem Wald', '− braucht klare Regeln, Trinkpausen und Abbruchsignale', '− der Wald wird zum Sportraum'], 'Wenn ihr im Wald bleibt: Welche Regeln gelten für Tempo, Pausen und Wege, und wer legt sie fest?']];
+let choice = null;
+$('#choices').innerHTML = CH.map((c, i) => `<button type="button" class="choice" aria-pressed="false" data-c="${i}"><b>${esc(c[0])}</b><ul>${c[1].map(x => `<li><span class="${x[0] === '+' ? 'p' : 'm'}">${x[0]}</span> ${esc(x.slice(2))}</li>`).join('')}</ul></button>`).join('');
+$('#choices').addEventListener('click', e => {
+  const b = e.target.closest('[data-c]'); if (!b) return;
+  choice = +b.dataset.c;
+  $('#choices').querySelectorAll('.choice').forEach(x => x.setAttribute('aria-pressed', x === b));
+  const h = $('#hint3'); h.textContent = 'Gegenprobe: ' + CH[choice][2]; h.classList.add('show');
+});
+
+// Prinzipien
+const PR = ['Praxis und Theorie verknüpfen', 'Kognitiv aktivieren', 'Mehrperspektivisch anlegen', 'Handlungsräume öffnen'];
+$('#prinz').innerHTML = PR.map((p, i) => `<label><input type="checkbox" value="${i}"> ${esc(p)}</label>`).join('');
+
+// Ergebniskarte
+const val = id => $('#' + id).value.trim();
+function rows() {
+  const pr = [...document.querySelectorAll('#prinz input:checked')].map(x => PR[x.value]);
+  return [['Entscheidung', choice === null ? '' : CH[choice][0]], ['Begründung', val('begr')],
+          ['Lernziel Gesundheit', val('zg')], ['Lernziel Nachhaltigkeit', val('zn')],
+          ['Aufgabe', val('auf')], ['Stolperstein', val('stol')], ['Prinzipien', pr.join(', ')]];
+}
+function renderCard() {
+  const g = val('gruppe') || 'Unsere Gruppe';
+  $('#karte').innerHTML = `<h3>${esc(g)}: Die Stunde der 9b, neu geplant</h3><dl>` +
+    rows().map(r => `<dt>${esc(r[0])}</dt><dd>${r[1] ? esc(r[1]) : '<span class="empty">noch offen</span>'}</dd>`).join('') + '</dl>';
+}
+$('#copy').addEventListener('click', async () => {
+  const t = (val('gruppe') || 'Unsere Gruppe') + '\n' + rows().map(r => r[0] + ': ' + (r[1] || 'noch offen')).join('\n');
+  try { await navigator.clipboard.writeText(t); $('#copyMsg').textContent = 'Text kopiert.'; }
+  catch { $('#copyMsg').textContent = 'Kopieren ist hier nicht erlaubt. Bitte die Karte im Vollbild zeigen.'; }
+});
+$('#full').addEventListener('click', async () => {
+  try { await $('#karte').requestFullscreen(); } catch { $('#copyMsg').textContent = 'Vollbild ist hier nicht verfügbar.'; }
+});
+
+// Uhr für die Gruppenarbeit
+let left = 420, tick = null;
+const tb = $('#timer');
+const fmt = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+tb.addEventListener('click', () => {
+  if (tick) { clearInterval(tick); tick = null; tb.textContent = fmt(left) + ' weiter'; return; }
+  if (left <= 0) left = 420;
+  tick = setInterval(() => {
+    left--; tb.textContent = fmt(left);
+    if (left <= 0) { clearInterval(tick); tick = null; tb.textContent = 'Zeit! Ergebniskarte zeigen'; }
+  }, 1000);
+  tb.textContent = fmt(left);
+});
+
+show(location.hash.slice(1), true);
+}
+</script>
+</body>
+</html>
