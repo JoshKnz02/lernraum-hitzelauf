@@ -91,6 +91,7 @@ footer p{margin:4px 0}
   <p class="lab">Lernraum · Gesundheits- und Nachhaltigkeitskompetenz · Sitzung 8</p>
   <h1>Hitzelauf der 9b</h1>
   <p class="case">Es ist schon die zweite Hitzewoche im Juni, in der dritten Stunde zeigt das Thermometer 31 °C. Weil der Sportplatz kaum Schatten bietet, geht Frau Berger mit der 9b für den 20-minütigen Dauerlauf in den Stadtwald nebenan. Jonas fragt schon beim Aufwärmen, wozu man bei dieser Hitze überhaupt zwanzig Minuten laufen soll. Klara läuft viel zu schnell los und muss nach wenigen Minuten gehen. Tarik kürzt quer durchs Unterholz ab. Lea beschwert sich sofort bei Frau Berger, und Tarik muss die Runde noch einmal laufen.</p>
+  <p class="note" style="color:#d6b48f;margin:0 0 14px">Station 1 und 2 zügig bearbeiten, Schwerpunkt auf Station 3 und 4.</p>
   <div class="row">
     <div style="flex:1 1 220px"><input id="gruppe" aria-label="Name der Gruppe" placeholder="Name der Gruppe, z. B. Gruppe 3"></div>
     <button class="timer" id="timer" type="button" aria-label="Sieben-Minuten-Uhr starten oder anhalten">7:00 starten</button>
@@ -176,7 +177,7 @@ footer p{margin:4px 0}
 <section id="ergebnis" data-n="5">
   <p class="kind">Ziel</p>
   <h2>Ergebniskarte</h2>
-  <p class="lead">Diese Karte stellt eure Gruppe in drei Minuten vor. Im Vollbild ist sie auch auf dem Beamer gut lesbar.</p>
+  <p class="lead">Diese Karte stellt eure Gruppe in rund einer Minute vor. Im Vollbild ist sie auch auf dem Beamer gut lesbar.</p>
   <div class="result" id="karte"></div>
   <div class="next"><button data-go="handeln" type="button">Bearbeiten</button>
     <span class="row"><button type="button" id="copy">Text kopieren</button><button class="main" type="button" id="full">Vollbild</button></span></div>
@@ -242,12 +243,12 @@ window.addEventListener('hashchange', () => show(location.hash.slice(1)));
 
 // Auswahlfragen
 const QS = {
-  puls: [['Er liegt höher als im Frühjahr.', true, 'Richtig. Hitze ist eine zusätzliche Belastung für den Kreislauf.'],
+  puls: [['Er liegt höher als im Frühjahr.', true, 'Richtig. Hitze ist eine zusätzliche Belastung für den Kreislauf. Zu wissen, was eine Belastung im Körper bewirkt, nennt man Effektwissen.'],
          ['Er bleibt gleich, das Tempo ist ja gleich.', false, 'Nicht ganz. Das Tempo bleibt gleich, die Belastung für den Körper aber nicht.'],
          ['Er liegt niedriger, weil Wärme die Muskeln lockert.', false, 'Nein. Wärme entlastet den Kreislauf nicht, sie belastet ihn zusätzlich.']],
   klara: [['Ein festes Zieltempo für die ganze Klasse', false, 'Ein festes Tempo übergeht Klaras Körpersignale. Gerade bei Hitze passt es für viele nicht.'],
           ['Mehr trinken, sonst nichts ändern', false, 'Trinken ist wichtig, aber Klaras Problem ist das Tempo: Sie hat ihre Belastung nicht gesteuert.'],
-          ['Das Tempo nach der Anstrengung wählen und zweimal den Puls prüfen', true, 'Genau das ist Steuerungskompetenz: wahrnehmen, einordnen, anpassen. Der Bildungsplan sieht Puls messen und Körpersignale beurteilen schon ab Klasse 5/6 vor (MKJS, 2016).']]
+          ['Das Tempo nach der Anstrengung wählen und zweimal den Puls prüfen', true, 'Genau das ist Steuerungskompetenz: wahrnehmen, einordnen, anpassen. Zu wissen, was man konkret tun muss, nennt man Handlungswissen. Der Bildungsplan sieht Puls messen und Körpersignale beurteilen schon ab Klasse 5/6 vor (MKJS, 2016).']]
 };
 document.querySelectorAll('[data-q]').forEach(box => {
   const q = QS[box.dataset.q];
@@ -307,7 +308,7 @@ $('#choices').addEventListener('click', e => {
 });
 
 // Prinzipien
-const PR = ['Praxis und Theorie verknüpfen', 'Kognitiv aktivieren', 'Mehrperspektivisch anlegen', 'Handlungsräume öffnen'];
+const PR = ['Praxis und Theorie verknüpfen', 'Kognitiv aktivieren', 'Mehrperspektivität', 'Partizipation'];
 $('#prinz').innerHTML = PR.map((p, i) => `<label><input type="checkbox" value="${i}"> ${esc(p)}</label>`).join('');
 
 // Ergebniskarte
