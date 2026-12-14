@@ -31,6 +31,7 @@ input,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--car
 textarea{min-height:76px;resize:vertical}
 button{font:inherit;font-size:16px;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 16px;cursor:pointer}
 button.main{background:var(--deep);color:#f7f7f2;border-color:var(--deep);font-weight:600}
+a.main{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:8px;background:var(--deep);color:#f7f7f2;font-weight:600;text-decoration:none}
 button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--copper);outline-offset:2px}
 .timer{background:transparent;color:#f7f7f2;border-color:#4e6b5f;font-variant-numeric:tabular-nums}
 nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
@@ -182,6 +183,11 @@ footer p{margin:4px 0}
   <div class="next"><button data-go="handeln" type="button">Bearbeiten</button>
     <span class="row"><button type="button" id="copy">Text kopieren</button><button class="main" type="button" id="full">Vollbild</button></span></div>
   <p class="note" id="copyMsg" aria-live="polite"></p>
+  <div class="card">
+    <h3>Karte auf Padlet teilen</h3>
+    <p>Tippt auf „Text kopieren“, öffnet das Padlet und fügt den Text mit + als neuen Beitrag ein. Als Titel nehmt ihr euren Gruppennamen. Klappt das Kopieren nicht, ladet einen Screenshot der Karte hoch.</p>
+    <a class="main" href="https://padlet.com/joshua_kunz02/ergebniskarten-s026e3ooq2ggk1o63zl0" target="_blank" rel="noopener">Padlet öffnen</a>
+  </div>
   <details class="card"><summary>Unser Vorschlag zum Vergleich (erst nach der Vorstellung öffnen)</summary>
     <dl style="display:grid;grid-template-columns:minmax(0,7em) minmax(0,1fr);gap:6px 14px;margin:8px 0 0">
       <dt><b>Steuern</b></dt><dd>Laufen nach Belastungsempfinden, zwei Pulskontrollen</dd>
@@ -326,7 +332,7 @@ function renderCard() {
 }
 $('#copy').addEventListener('click', async () => {
   const t = (val('gruppe') || 'Unsere Gruppe') + '\n' + rows().map(r => r[0] + ': ' + (r[1] || 'noch offen')).join('\n');
-  try { await navigator.clipboard.writeText(t); $('#copyMsg').textContent = 'Text kopiert.'; }
+  try { await navigator.clipboard.writeText(t); $('#copyMsg').textContent = 'Text kopiert. Jetzt im Padlet mit + einfügen.'; }
   catch { $('#copyMsg').textContent = 'Kopieren ist hier nicht erlaubt. Bitte die Karte im Vollbild zeigen.'; }
 });
 $('#full').addEventListener('click', async () => {
